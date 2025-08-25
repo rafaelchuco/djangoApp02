@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Laboratorio Django - Lab02</title>
+    <style>
+        /* Reset & tokens - Sistema de diseño unificado */
+        *, *::before, *::after { box-sizing: border-box; }
+        :root{
+            --bg: #f7f8fa;
+            --card: #ffffff;
+            --text: #111827;
+            --muted:#6b7280;
+            --border:#e5e7eb;
+            --accent:#4f46e5;        /* Indigo */
+            --accent-contrast:#ffffff;
+            --shadow: 0 10px 30px rgba(0,0,0,.06);
+            --focus: 0 0 0 4px rgba(79,70,229,.15);
+            --radius: 14px;
+            --space: 16px;
+            
+            /* Gradientes específicos */
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        @media (prefers-color-scheme: dark){
+            :root{
+                --bg:#0b0f17;
+                --card:#0f172a;
+                --text:#e5e7eb;
+                --muted:#94a3b8;
+                --border:#1f2937;
+                --accent:#22d3ee;       /* Cyan */
+                --accent-contrast:#001014;
+                --shadow: 0 14px 40px rgba(0,0,0,.35);
+                --focus: 0 0 0 4px rgba(34,211,238,.18);
+                
+                --gradient-1: linear-gradient(135deg, #0e7490 0%, #155e75 100%);
+                --gradient-2: linear-gradient(135deg, #be185d 0%, #9f1239 100%);
+                --gradient-3: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
+                --gradient-bg: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            }
+        }
+
+        /* Page */
+        body{
+            margin:0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji", "Segoe UI Symbol";
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: var(--gradient-bg);
+            color: white;
+            padding: 80px 16px 60px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="1" fill="white" opacity="0.1"/><circle cx="10" cy="90" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            margin: 0 0 16px;
+            background: linear-gradient(45deg, #ffffff, #e0e7ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: brightness(1); }
+            to { filter: brightness(1.1); }
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            margin: 0 0 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: -40px auto 80px;
+            padding: 0 16px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 32px;
+            margin-bottom: 60px;
+        }
+
+        .feature-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px 24px;
+            box-shadow: var(--shadow);
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-1);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:nth-child(2)::before {
+            background: var(--gradient-2);
+        }
+
+        .feature-card:nth-child(3)::before {
+            background: var(--gradient-3);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,.15);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .feature-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 0 12px;
+            color: var(--text);
+        }
+
+        .feature-description {
+            color: var(--muted);
+            line-height: 1.6;
+            margin: 0 0 20px;
+        }
+
+        .feature-tech {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .tech-tag {
+            background: var(--bg);
+            color: var(--muted);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border: 1px solid var(--border);
+        }
+
+        /* Info Section */
+        .info-section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 40px 32px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .info-section h2 {
+            color: var(--accent);
+            margin: 0 0 20px;
+            font-size: 1.8rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            margin-top: 32px;
+        }
+
+        .info-item {
+            padding: 20px;
+            background: var(--bg);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .info-item strong {
+            color: var(--accent);
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--card);
+            border-top: 1px solid var(--border);
+            padding: 40px 16px;
+            text-align: center;
+            margin-top: 60px;
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .footer p {
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .footer strong {
+            color: var(--accent);
+        }
+
+        /* Animations */
+        .feature-card {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .feature-card:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .feature-card:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+            
+            .hero {
+                padding: 60px 16px 40px;
+            }
+            
+            .container {
+                margin-top: -20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Django Lab02</h1>
+            <p>Sistema completo de formularios inteligentes y calculadoras matemáticas desarrollado con Django y diseño moderno</p>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="features-grid">
+            <a href="{% url 'encuesta:formulario' %}" class="feature-card">
+                <span class="feature-icon">📝</span>
+                <h3 class="feature-title">Formulario de Encuesta</h3>
+                <p class="feature-description">
+                    Sistema completo de recolección de datos con validaciones avanzadas, 
+                    campos múltiples y procesamiento seguro de información personal.
+                </p>
+                <div class="feature-tech">
+                    <span class="tech-tag">Forms</span>
+                    <span class="tech-tag">Validation</span>
+                    <span class="tech-tag">CSRF</span>
+                </div>
+            </a>
+
+            <a href="{% url 'encuesta:operaciones' %}" class="feature-card">
+                <span class="feature-icon">🧮</span>
+                <h3 class="feature-title">Calculadora Matemática</h3>
+                <p class="feature-description">
+                    Herramienta interactiva para operaciones básicas con interfaz visual, 
+                    validaciones numéricas y representación gráfica de resultados.
+                </p>
+                <div class="feature-tech">
+                    <span class="tech-tag">Python Math</span>
+                    <span class="tech-tag">CSS Visual</span>
+                    <span class="tech-tag">Responsive</span>
+                </div>
+            </a>
+
+            <a href="{% url 'encuesta:cilindro' %}" class="feature-card">
+                <span class="feature-icon">📐</span>
+                <h3 class="feature-title">Calculadora de Cilindro</h3>
+                <p class="feature-description">
+                    Calculador especializado de volumen con representación 3D del cilindro, 
+                    fórmulas matemáticas y explicaciones paso a paso.
+                </p>
+                <div class="feature-tech">
+                    <span class="tech-tag">Geometry</span>
+                    <span class="tech-tag">3D CSS</span>
+                    <span class="tech-tag">Math.pi</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- Info Section -->
+        <div class="info-section">
+            <h2>🎯 Proyecto Django Profesional</h2>
+            <p>
+                Este laboratorio demuestra el poder de Django para crear aplicaciones web modernas 
+                con funcionalidades avanzadas, diseño responsive y experiencia de usuario excepcional.
+            </p>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <strong>🚀 Framework</strong>
+                    Django 5.2.5 con Python 3.12
+                </div>
+                <div class="info-item">
+                    <strong>🎨 Diseño</strong>
+                    CSS Moderno con Variables y Grid
+                </div>
+                <div class="info-item">
+                    <strong>📱 Responsive</strong>
+                    Adaptable a todos los dispositivos
+                </div>
+                <div class="info-item">
+                    <strong>🔒 Seguridad</strong>
+                    Protección CSRF y Validaciones
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>
+                <strong>Laboratorio Django Lab02</strong> - Desarrollado por Rafael Diego Chuco Yantas<br>
+                Docente: Renato Usnayo Cáceres • Agosto 2025
+            </p>
+        </div>
+    </footer>
+</body>
+</html>

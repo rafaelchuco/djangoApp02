@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Calculadora de Volumen de Cilindro</title>
+    <style>
+        /* Reset & tokens - Mismos colores del formulario */
+        *, *::before, *::after { box-sizing: border-box; }
+        :root{
+            --bg: #f7f8fa;
+            --card: #ffffff;
+            --text: #111827;
+            --muted:#6b7280;
+            --border:#e5e7eb;
+            --accent:#4f46e5;        /* Indigo */
+            --accent-contrast:#ffffff;
+            --shadow: 0 10px 30px rgba(0,0,0,.06);
+            --focus: 0 0 0 4px rgba(79,70,229,.15);
+            --radius: 14px;
+            --space: 16px;
+            
+            /* Variables para el cilindro */
+            --w: 180px;          /* ancho del cilindro */
+            --h: 240px;          /* alto del cilindro (cuerpo) */
+            --cap: 34px;         /* altura de las tapas (elipses) */
+            --r: calc(var(--w)/2);
+            --cyl-light: #e0e7ff;    /* Azul claro acorde al accent */
+            --cyl-mid:   #c7d2fe;    /* Azul medio */
+            --cyl-dark:  #a5b4fc;    /* Azul oscuro */
+        }
+        @media (prefers-color-scheme: dark){
+            :root{
+                --bg:#0b0f17;
+                --card:#0f172a;
+                --text:#e5e7eb;
+                --muted:#94a3b8;
+                --border:#1f2937;
+                --accent:#22d3ee;       /* Cyan */
+                --accent-contrast:#001014;
+                --shadow: 0 14px 40px rgba(0,0,0,.35);
+                --focus: 0 0 0 4px rgba(34,211,238,.18);
+                
+                /* Cilindro en modo oscuro */
+                --cyl-light: #164e63;
+                --cyl-mid:   #155e75;
+                --cyl-dark:  #0e7490;
+            }
+        }
+
+        /* Page */
+        body{
+            margin:0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji", "Segoe UI Symbol";
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+        .container{
+            max-width: 1200px;
+            margin: 48px auto;
+            padding: 0 16px;
+            display: grid;
+            grid-template-columns: 1fr 500px;
+            gap: 32px;
+            align-items: start;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+        }
+        
+        .form-card{
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+        
+        .cylinder-container {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            display: grid;
+            place-items: center;
+            min-height: 400px;
+        }
+        
+        h2{
+            margin: 0 0 16px;
+            font-size: clamp(1.25rem, 1.1rem + 1vw, 1.75rem);
+            letter-spacing: .2px;
+        }
+
+        /* Fields */
+        .field{ margin-bottom: 16px; }
+        label{
+            display:block;
+            font-weight: 600;
+            font-size: .95rem;
+            margin-bottom: 8px;
+        }
+        input[type="number"]{
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: transparent;
+            color: inherit;
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+        input::placeholder{ color: var(--muted); }
+        input:focus{
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: var(--focus);
+        }
+
+        /* Button */
+        .btn{
+            display:inline-flex; align-items:center; justify-content:center;
+            gap:8px;
+            border: none;
+            background: var(--accent);
+            color: var(--accent-contrast);
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform .06s ease, filter .2s ease, box-shadow .2s ease;
+            box-shadow: 0 6px 16px rgba(0,0,0,.08);
+        }
+        .btn:hover{ filter: brightness(1.06); }
+        .btn:active{ transform: translateY(1px); }
+        .btn:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        .hint{
+            display:block;
+            margin-top: 6px;
+            font-size: .85rem;
+            color: var(--muted);
+        }
+        
+        .back-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+        .back-link:hover {
+            color: var(--text);
+        }
+
+        /* Cilindro 3D avanzado */
+        .cylinder-container {
+            background: linear-gradient(145deg, var(--card), #f8fafc);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 600px;
+            perspective: 1000px;
+        }
+
+        .cylinder-3d {
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotate3d 20s infinite linear;
+            margin: 20px 0;
+        }
+
+        .cylinder-scene {
+            width: 300px;
+            height: 400px;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateX(-10deg) rotateY(15deg);
+        }
+
+        .cylinder-base {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+        }
+
+        /* Cilindro principal */
+        .cylinder-body {
+            width: 200px;
+            height: 280px;
+            background: linear-gradient(90deg, 
+                #4f46e5 0%, 
+                #6366f1 25%, 
+                #8b5cf6 50%, 
+                #6366f1 75%, 
+                #4f46e5 100%);
+            border-radius: 0;
+            position: relative;
+            margin: 0 auto 20px;
+            box-shadow: 
+                inset 0 0 20px rgba(0,0,0,0.2),
+                0 10px 30px rgba(0,0,0,0.3);
+            transform-style: preserve-3d;
+        }
+
+        /* Tapa superior */
+        .cylinder-top {
+            width: 200px;
+            height: 40px;
+            background: radial-gradient(ellipse at center, 
+                #8b5cf6 0%, 
+                #6366f1 50%, 
+                #4f46e5 100%);
+            border-radius: 50%;
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%) rotateX(60deg);
+            box-shadow: 
+                0 0 20px rgba(139, 92, 246, 0.5),
+                inset 0 5px 10px rgba(255,255,255,0.3);
+        }
+
+        /* Tapa inferior */
+        .cylinder-bottom {
+            width: 200px;
+            height: 40px;
+            background: radial-gradient(ellipse at center, 
+                #3730a3 0%, 
+                #4f46e5 50%, 
+                #1e1b4b 100%);
+            border-radius: 50%;
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%) rotateX(-60deg);
+            box-shadow: 
+                0 10px 20px rgba(0,0,0,0.4),
+                inset 0 -5px 10px rgba(0,0,0,0.3);
+        }
+
+        /* Dimensiones del cilindro */
+        .dimension-line {
+            position: absolute;
+            background: #ef4444;
+            z-index: 10;
+        }
+
+        .height-line {
+            width: 2px;
+            height: 280px;
+            right: -40px;
+            top: 0;
+        }
+
+        .height-line::before,
+        .height-line::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 2px;
+            background: #ef4444;
+            left: -9px;
+        }
+
+        .height-line::before {
+            top: 0;
+        }
+
+        .height-line::after {
+            bottom: 0;
+        }
+
+        .diameter-line {
+            width: 200px;
+            height: 2px;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+        }
+
+        .diameter-line::before,
+        .diameter-line::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            height: 20px;
+            background: #ef4444;
+            top: -9px;
+        }
+
+        .diameter-line::before {
+            left: 0;
+        }
+
+        .diameter-line::after {
+            right: 0;
+        }
+
+        /* Etiquetas de dimensiones */
+        .dimension-label {
+            position: absolute;
+            background: #ef4444;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            white-space: nowrap;
+            z-index: 15;
+        }
+
+        .height-label {
+            right: -90px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .diameter-label {
+            left: 50%;
+            bottom: -30px;
+            transform: translateX(-50%);
+        }
+
+        .radius-label {
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: #10b981;
+        }
+
+        /* Radio visual */
+        .radius-line {
+            position: absolute;
+            width: 100px;
+            height: 2px;
+            background: #10b981;
+            top: 50%;
+            left: 50%;
+            transform: translateY(-50%);
+            z-index: 12;
+        }
+
+        .radius-line::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            right: -4px;
+            top: -3px;
+        }
+
+        /* Información del cilindro */
+        .cylinder-info {
+            text-align: center;
+            margin-top: 30px;
+            width: 100%;
+        }
+
+        .cylinder-label {
+            font-size: 1.1rem;
+            color: var(--accent);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .formula-card {
+            background: var(--bg);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 16px 0;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .formula-title {
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+
+        .formula-text {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            background: linear-gradient(90deg, #4f46e5, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 8px 0;
+        }
+
+        .formula-explanation {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        /* Controles interactivos */
+        .cylinder-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        .control-group {
+            background: var(--card);
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .control-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .control-slider {
+            width: 100%;
+            margin: 8px 0;
+        }
+
+        .control-value {
+            font-family: monospace;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        /* Animaciones */
+        @keyframes rotate3d {
+            0% { transform: rotateX(-10deg) rotateY(15deg); }
+            25% { transform: rotateX(-15deg) rotateY(105deg); }
+            50% { transform: rotateX(-10deg) rotateY(195deg); }
+            75% { transform: rotateX(-5deg) rotateY(285deg); }
+            100% { transform: rotateX(-10deg) rotateY(375deg); }
+        }
+
+        .cylinder-scene:hover {
+            animation-play-state: paused;
+        }
+
+        /* Efectos de iluminación */
+        .cylinder-body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, 
+                rgba(255,255,255,0.3) 0%, 
+                transparent 50%, 
+                rgba(0,0,0,0.2) 100%);
+            pointer-events: none;
+        }
+
+        /* Sombra realista */
+        .cylinder-shadow {
+            position: absolute;
+            width: 250px;
+            height: 100px;
+            background: radial-gradient(ellipse, 
+                rgba(0,0,0,0.3) 0%, 
+                rgba(0,0,0,0.1) 50%, 
+                transparent 100%);
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%) rotateX(90deg);
+            z-index: -1;
+        }
+        
+        .cylinder-info {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .cylinder-label {
+            font-size: 0.9rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+        
+        .formula {
+            background: var(--bg);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            border: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-card">
+            <h2>{{ titulo }}</h2>
+            <form action="{% url 'encuesta:resultado_cilindro' %}" method="post">
+                {% csrf_token %}
+                
+                <div class="field">
+                    <label for="altura">Altura (metros)</label>
+                    <input id="altura" type="number" name="altura" step="any" required min="0" placeholder="Ej: 10.5">
+                    <small class="hint">Altura del cilindro en metros</small>
+                </div>
+                
+                <div class="field">
+                    <label for="diametro">Diámetro (metros)</label>
+                    <input id="diametro" type="number" name="diametro" step="any" required min="0" placeholder="Ej: 4.0">
+                    <small class="hint">Diámetro del cilindro en metros</small>
+                </div>
+
+                <button type="submit" class="btn">
+                    📐 Calcular Volumen
+                </button>
+            </form>
+            
+            <br>
+            <a href="{% url 'encuesta:formulario' %}" class="back-link">← Volver al formulario principal</a>
+        </div>
+        
+        <div class="cylinder-container">
+            <div class="cylinder-label">🏗️ Cilindro 3D Interactivo</div>
+            
+            <div class="cylinder-controls">
+                <div class="control-group">
+                    <div class="control-label">Altura: <span class="control-value" id="heightValue">10.0 m</span></div>
+                    <input type="range" class="control-slider" id="heightSlider" min="1" max="20" step="0.1" value="10">
+                </div>
+                <div class="control-group">
+                    <div class="control-label">Diámetro: <span class="control-value" id="diameterValue">4.0 m</span></div>
+                    <input type="range" class="control-slider" id="diameterSlider" min="1" max="10" step="0.1" value="4">
+                </div>
+            </div>
+            
+            <div class="cylinder-3d">
+                <div class="cylinder-scene" id="cylinderScene">
+                    <div class="cylinder-base">
+                        <div class="cylinder-body" id="cylinderBody">
+                            <div class="cylinder-top" id="cylinderTop"></div>
+                            <div class="cylinder-bottom" id="cylinderBottom"></div>
+                            
+                            <!-- Líneas de dimensión -->
+                            <div class="dimension-line height-line"></div>
+                            <div class="dimension-line diameter-line"></div>
+                            <div class="radius-line"></div>
+                            
+                            <!-- Etiquetas de dimensión -->
+                            <div class="dimension-label height-label" id="heightLabel">h = 10.0 m</div>
+                            <div class="dimension-label diameter-label" id="diameterLabel">d = 4.0 m</div>
+                            <div class="dimension-label radius-label" id="radiusLabel">r = 2.0 m</div>
+                        </div>
+                    </div>
+                    <div class="cylinder-shadow"></div>
+                </div>
+            </div>
+            
+            <div class="cylinder-info">
+                <div class="formula-card">
+                    <div class="formula-title">📐 Fórmula del Volumen</div>
+                    <div class="formula-text" id="formulaText">V = π × r² × h</div>
+                    <div class="formula-explanation">
+                        Donde: π ≈ 3.14159, r = radio, h = altura
+                    </div>
+                </div>
+                
+                <div class="formula-card">
+                    <div class="formula-title">🧮 Cálculo Paso a Paso</div>
+                    <div id="calculationSteps">
+                        <div>r = d ÷ 2 = 4.0 ÷ 2 = 2.0 m</div>
+                        <div>V = π × (2.0)² × 10.0</div>
+                        <div>V = 3.14159 × 4.0 × 10.0</div>
+                        <div style="font-weight: bold; color: var(--accent);">V = 125.66 m³</div>
+                    </div>
+                </div>
+                
+                <div class="formula-card">
+                    <div class="formula-title">📊 Propiedades del Cilindro</div>
+                    <div id="cylinderProperties">
+                        <div>Área de la base: <span id="baseArea">12.57 m²</span></div>
+                        <div>Área lateral: <span id="lateralArea">125.66 m²</span></div>
+                        <div>Área total: <span id="totalArea">150.80 m²</span></div>
+                        <div>Volumen: <span id="volumeDisplay">125.66 m³</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Cilindro 3D Interactivo
+        class InteractiveCylinder {
+            constructor() {
+                this.height = 10.0;
+                this.diameter = 4.0;
+                this.radius = this.diameter / 2;
+                
+                this.initializeElements();
+                this.setupEventListeners();
+                this.updateCylinder();
+                this.syncWithForm();
+            }
+            
+            initializeElements() {
+                this.heightSlider = document.getElementById('heightSlider');
+                this.diameterSlider = document.getElementById('diameterSlider');
+                this.heightValue = document.getElementById('heightValue');
+                this.diameterValue = document.getElementById('diameterValue');
+                this.heightLabel = document.getElementById('heightLabel');
+                this.diameterLabel = document.getElementById('diameterLabel');
+                this.radiusLabel = document.getElementById('radiusLabel');
+                this.cylinderBody = document.getElementById('cylinderBody');
+                this.cylinderTop = document.getElementById('cylinderTop');
+                this.cylinderBottom = document.getElementById('cylinderBottom');
+                this.calculationSteps = document.getElementById('calculationSteps');
+                this.baseArea = document.getElementById('baseArea');
+                this.lateralArea = document.getElementById('lateralArea');
+                this.totalArea = document.getElementById('totalArea');
+                this.volumeDisplay = document.getElementById('volumeDisplay');
+                this.formulaText = document.getElementById('formulaText');
+            }
+            
+            setupEventListeners() {
+                this.heightSlider.addEventListener('input', (e) => {
+                    this.height = parseFloat(e.target.value);
+                    this.updateCylinder();
+                    this.syncWithForm();
+                });
+                
+                this.diameterSlider.addEventListener('input', (e) => {
+                    this.diameter = parseFloat(e.target.value);
+                    this.radius = this.diameter / 2;
+                    this.updateCylinder();
+                    this.syncWithForm();
+                });
+                
+                // Sincronizar con campos del formulario
+                const alturaInput = document.getElementById('altura');
+                const diametroInput = document.getElementById('diametro');
+                
+                if (alturaInput) {
+                    alturaInput.addEventListener('input', (e) => {
+                        const value = parseFloat(e.target.value) || 1;
+                        this.height = Math.max(1, Math.min(20, value));
+                        this.heightSlider.value = this.height;
+                        this.updateCylinder();
+                    });
+                }
+                
+                if (diametroInput) {
+                    diametroInput.addEventListener('input', (e) => {
+                        const value = parseFloat(e.target.value) || 1;
+                        this.diameter = Math.max(1, Math.min(10, value));
+                        this.radius = this.diameter / 2;
+                        this.diameterSlider.value = this.diameter;
+                        this.updateCylinder();
+                    });
+                }
+            }
+            
+            updateCylinder() {
+                // Actualizar displays
+                this.heightValue.textContent = `${this.height.toFixed(1)} m`;
+                this.diameterValue.textContent = `${this.diameter.toFixed(1)} m`;
+                
+                // Actualizar etiquetas de dimensión
+                this.heightLabel.textContent = `h = ${this.height.toFixed(1)} m`;
+                this.diameterLabel.textContent = `d = ${this.diameter.toFixed(1)} m`;
+                this.radiusLabel.textContent = `r = ${this.radius.toFixed(1)} m`;
+                
+                // Actualizar geometría del cilindro 3D
+                this.updateCylinderGeometry();
+                
+                // Calcular propiedades
+                this.calculateProperties();
+                
+                // Actualizar pasos de cálculo
+                this.updateCalculationSteps();
+                
+                // Efectos visuales
+                this.addVisualEffects();
+            }
+            
+            updateCylinderGeometry() {
+                // Escalar altura del cilindro (base: 280px para altura 10)
+                const heightScale = this.height / 10;
+                const newHeight = Math.max(100, 280 * heightScale);
+                this.cylinderBody.style.height = `${newHeight}px`;
+                
+                // Escalar diámetro del cilindro (base: 200px para diámetro 4)
+                const diameterScale = this.diameter / 4;
+                const newWidth = Math.max(80, 200 * diameterScale);
+                
+                this.cylinderBody.style.width = `${newWidth}px`;
+                this.cylinderTop.style.width = `${newWidth}px`;
+                this.cylinderBottom.style.width = `${newWidth}px`;
+                
+                // Actualizar líneas de dimensión
+                const heightLine = document.querySelector('.height-line');
+                const diameterLine = document.querySelector('.diameter-line');
+                
+                if (heightLine) {
+                    heightLine.style.height = `${newHeight}px`;
+                }
+                
+                if (diameterLine) {
+                    diameterLine.style.width = `${newWidth}px`;
+                }
+                
+                // Actualizar línea de radio
+                const radiusLine = document.querySelector('.radius-line');
+                if (radiusLine) {
+                    radiusLine.style.width = `${newWidth / 2}px`;
+                }
+            }
+            
+            calculateProperties() {
+                const pi = Math.PI;
+                const r = this.radius;
+                const h = this.height;
+                
+                // Cálculos
+                const baseAreaValue = pi * r * r;
+                const lateralAreaValue = 2 * pi * r * h;
+                const totalAreaValue = 2 * baseAreaValue + lateralAreaValue;
+                const volume = pi * r * r * h;
+                
+                // Actualizar displays
+                this.baseArea.textContent = `${baseAreaValue.toFixed(2)} m²`;
+                this.lateralArea.textContent = `${lateralAreaValue.toFixed(2)} m²`;
+                this.totalArea.textContent = `${totalAreaValue.toFixed(2)} m²`;
+                this.volumeDisplay.textContent = `${volume.toFixed(2)} m³`;
+                
+                // Actualizar fórmula con valores
+                this.formulaText.innerHTML = `V = π × ${r.toFixed(1)}² × ${h.toFixed(1)} = ${volume.toFixed(2)} m³`;
+            }
+            
+            updateCalculationSteps() {
+                const r = this.radius;
+                const h = this.height;
+                const d = this.diameter;
+                const pi = Math.PI;
+                const volume = pi * r * r * h;
+                
+                this.calculationSteps.innerHTML = `
+                    <div>1️⃣ r = d ÷ 2 = ${d.toFixed(1)} ÷ 2 = ${r.toFixed(1)} m</div>
+                    <div>2️⃣ V = π × r² × h</div>
+                    <div>3️⃣ V = π × (${r.toFixed(1)})² × ${h.toFixed(1)}</div>
+                    <div>4️⃣ V = ${pi.toFixed(5)} × ${(r*r).toFixed(1)} × ${h.toFixed(1)}</div>
+                    <div style="font-weight: bold; color: var(--accent); font-size: 1.1rem;">
+                        ✅ V = ${volume.toFixed(2)} m³
+                    </div>
+                `;
+            }
+            
+            syncWithForm() {
+                // Sincronizar con campos del formulario
+                const alturaInput = document.getElementById('altura');
+                const diametroInput = document.getElementById('diametro');
+                
+                if (alturaInput && alturaInput !== document.activeElement) {
+                    alturaInput.value = this.height.toFixed(1);
+                }
+                
+                if (diametroInput && diametroInput !== document.activeElement) {
+                    diametroInput.value = this.diameter.toFixed(1);
+                }
+            }
+            
+            addVisualEffects() {
+                // Efecto de resaltado al cambiar
+                this.cylinderBody.style.transition = 'all 0.3s ease';
+                this.cylinderTop.style.transition = 'all 0.3s ease';
+                this.cylinderBottom.style.transition = 'all 0.3s ease';
+                
+                // Cambio de color basado en volumen
+                const volume = Math.PI * this.radius * this.radius * this.height;
+                const hue = Math.min(240, 240 - (volume / 500) * 60); // De azul a violeta
+                
+                this.cylinderBody.style.background = `linear-gradient(90deg, 
+                    hsl(${hue}, 70%, 55%) 0%, 
+                    hsl(${hue + 20}, 70%, 65%) 25%, 
+                    hsl(${hue + 40}, 70%, 75%) 50%, 
+                    hsl(${hue + 20}, 70%, 65%) 75%, 
+                    hsl(${hue}, 70%, 55%) 100%)`;
+            }
+        }
+        
+        // Funciones de utilidad para animaciones
+        function addGlowEffect(element) {
+            element.style.boxShadow += ', 0 0 20px rgba(79, 70, 229, 0.5)';
+            setTimeout(() => {
+                element.style.boxShadow = element.style.boxShadow.replace(', 0 0 20px rgba(79, 70, 229, 0.5)', '');
+            }, 1000);
+        }
+        
+        function showCalculationAnimation() {
+            const steps = document.querySelectorAll('#calculationSteps div');
+            steps.forEach((step, index) => {
+                step.style.opacity = '0';
+                step.style.transform = 'translateX(-20px)';
+                setTimeout(() => {
+                    step.style.transition = 'all 0.5s ease';
+                    step.style.opacity = '1';
+                    step.style.transform = 'translateX(0)';
+                }, index * 200);
+            });
+        }
+        
+        // Inicializar cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', function() {
+            window.cylinderCalculator = new InteractiveCylinder();
+            
+            // Mostrar animación inicial
+            setTimeout(showCalculationAnimation, 500);
+            
+            // Agregar efecto hover a la escena
+            const scene = document.getElementById('cylinderScene');
+            if (scene) {
+                scene.addEventListener('mouseenter', function() {
+                    this.style.transform = 'rotateX(-15deg) rotateY(25deg) scale(1.05)';
+                });
+                
+                scene.addEventListener('mouseleave', function() {
+                    this.style.transform = 'rotateX(-10deg) rotateY(15deg) scale(1)';
+                });
+            }
+        });
+        
+        // Funciones globales para sincronización
+        function updateCylinderFromForm() {
+            if (window.cylinderCalculator) {
+                const altura = parseFloat(document.getElementById('altura').value) || 10;
+                const diametro = parseFloat(document.getElementById('diametro').value) || 4;
+                
+                window.cylinderCalculator.height = altura;
+                window.cylinderCalculator.diameter = diametro;
+                window.cylinderCalculator.radius = diametro / 2;
+                
+                window.cylinderCalculator.heightSlider.value = altura;
+                window.cylinderCalculator.diameterSlider.value = diametro;
+                
+                window.cylinderCalculator.updateCylinder();
+            }
+        }
+        
+        // Agregar estilos dinámicos
+        const style = document.createElement('style');
+        style.textContent = `
+            .cylinder-scene {
+                transition: transform 0.3s ease;
+            }
+            
+            #calculationSteps div {
+                margin: 8px 0;
+                padding: 4px 8px;
+                border-radius: 4px;
+                background: rgba(79, 70, 229, 0.1);
+                transition: all 0.3s ease;
+            }
+            
+            #calculationSteps div:hover {
+                background: rgba(79, 70, 229, 0.2);
+                transform: translateX(5px);
+            }
+            
+            .control-slider {
+                appearance: none;
+                height: 6px;
+                background: var(--border);
+                border-radius: 3px;
+                outline: none;
+                cursor: pointer;
+            }
+            
+            .control-slider::-webkit-slider-thumb {
+                appearance: none;
+                width: 20px;
+                height: 20px;
+                background: var(--accent);
+                border-radius: 50%;
+                cursor: pointer;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            }
+            
+            .control-slider::-moz-range-thumb {
+                width: 20px;
+                height: 20px;
+                background: var(--accent);
+                border-radius: 50%;
+                cursor: pointer;
+                border: none;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

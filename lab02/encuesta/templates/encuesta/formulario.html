@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Formulario de Encuesta</title>
+  <style>
+    /* Reset & tokens */
+    *, *::before, *::after { box-sizing: border-box; }
+    :root{
+      --bg: #f7f8fa;
+      --card: #ffffff;
+      --text: #111827;
+      --muted:#6b7280;
+      --border:#e5e7eb;
+      --accent:#4f46e5;        /* Indigo */
+      --accent-contrast:#ffffff;
+      --shadow: 0 10px 30px rgba(0,0,0,.06);
+      --focus: 0 0 0 4px rgba(79,70,229,.15);
+      --radius: 14px;
+      --space: 16px;
+    }
+    @media (prefers-color-scheme: dark){
+      :root{
+        --bg:#0b0f17;
+        --card:#0f172a;
+        --text:#e5e7eb;
+        --muted:#94a3b8;
+        --border:#1f2937;
+        --accent:#22d3ee;       /* Cyan */
+        --accent-contrast:#001014;
+        --shadow: 0 14px 40px rgba(0,0,0,.35);
+        --focus: 0 0 0 4px rgba(34,211,238,.18);
+      }
+    }
+
+    /* Page */
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji", "Segoe UI Symbol";
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container{
+      max-width: 720px;
+      margin: 48px auto;
+      padding: 0 16px;
+    }
+    .form-card{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    h2{
+      margin: 0 0 16px;
+      font-size: clamp(1.25rem, 1.1rem + 1vw, 1.75rem);
+      letter-spacing: .2px;
+    }
+
+    /* Fields */
+    .field{ margin-bottom: 16px; }
+    label, .group-label{
+      display:block;
+      font-weight: 600;
+      font-size: .95rem;
+      margin-bottom: 8px;
+    }
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    input[type="url"],
+    select{
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: transparent;
+      color: inherit;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    input::placeholder{ color: var(--muted); }
+    input:focus, select:focus{
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: var(--focus);
+    }
+
+    /* Radios & checkboxes */
+    .options{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px 16px;
+    }
+    .options label{
+      display:flex; align-items:center; gap:8px;
+      font-weight: 500;
+    }
+    input[type="radio"],
+    input[type="checkbox"]{
+      accent-color: var(--accent);
+      width: 18px; height: 18px;
+    }
+
+    /* Button */
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center;
+      gap:8px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .06s ease, filter .2s ease, box-shadow .2s ease;
+      box-shadow: 0 6px 16px rgba(0,0,0,.08);
+    }
+    .btn:hover{ filter: brightness(1.06); }
+    .btn:active{ transform: translateY(1px); }
+    .btn:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .hint{
+      display:block;
+      margin-top: 6px;
+      font-size: .85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>{{ titulo }}</h2>
+
+    <form class="form-card" action="{% url 'encuesta:respuesta' %}" method="post">
+      {% csrf_token %}
+
+      <div class="field">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" type="text" name="nombre" maxlength="50" placeholder="Tu nombre completo" required>
+      </div>
+
+      <div class="field">
+        <label for="password">Contraseña</label>
+        <input id="password" type="password" name="password" placeholder="••••••••" required>
+      </div>
+
+      <div class="field">
+        <label for="educacion">Educación</label>
+        <select id="educacion" name="educacion">
+          <option value="sin-estudios">Sin estudios</option>
+          <option value="educacion-obligatoria" selected>Educación Obligatoria</option>
+          <option value="formacion-profesional">Formación profesional</option>
+          <option value="universidad">Universidad</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <span class="group-label">Nacionalidad</span>
+        <div class="options">
+          <label><input type="radio" name="nacionalidad" value="hispana">Hispana</label>
+          <label><input type="radio" name="nacionalidad" value="otra">Otra</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="group-label">Idiomas</span>
+        <div class="options">
+          <label><input type="checkbox" name="idiomas" value="español" checked>Español</label>
+          <label><input type="checkbox" name="idiomas" value="inglés">Inglés</label>
+          <label><input type="checkbox" name="idiomas" value="francés">Francés</label>
+          <label><input type="checkbox" name="idiomas" value="alemán">Alemán</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" placeholder="tucorreo@ejemplo.com">
+      </div>
+
+      <div class="field">
+        <label for="sitioweb">Sitio web</label>
+        <input id="sitioweb" type="url" name="sitioweb" placeholder="https://tusitio.com">
+        <small class="hint">Opcional</small>
+      </div>
+
+      <button type="submit" class="btn">Enviar</button>
+    </form>
+  </div>
+</body>
+</html>

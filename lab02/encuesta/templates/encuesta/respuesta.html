@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Respuesta de Encuesta</title>
+    <style>
+        /* Reset & tokens - Mismos colores del sistema unificado */
+        *, *::before, *::after { box-sizing: border-box; }
+        :root{
+            --bg: #f7f8fa;
+            --card: #ffffff;
+            --text: #111827;
+            --muted:#6b7280;
+            --border:#e5e7eb;
+            --accent:#4f46e5;        /* Indigo */
+            --accent-contrast:#ffffff;
+            --shadow: 0 10px 30px rgba(0,0,0,.06);
+            --focus: 0 0 0 4px rgba(79,70,229,.15);
+            --radius: 14px;
+            --space: 16px;
+            
+            /* Gradientes para resultados */
+            --success-gradient: linear-gradient(135deg, #10b981, #059669);
+            --info-gradient: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        }
+        @media (prefers-color-scheme: dark){
+            :root{
+                --bg:#0b0f17;
+                --card:#0f172a;
+                --text:#e5e7eb;
+                --muted:#94a3b8;
+                --border:#1f2937;
+                --accent:#22d3ee;       /* Cyan */
+                --accent-contrast:#001014;
+                --shadow: 0 14px 40px rgba(0,0,0,.35);
+                --focus: 0 0 0 4px rgba(34,211,238,.18);
+                
+                --success-gradient: linear-gradient(135deg, #0891b2, #0e7490);
+                --info-gradient: linear-gradient(135deg, #1e40af, #1e3a8a);
+            }
+        }
+
+        /* Page */
+        body{
+            margin:0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji", "Segoe UI Symbol";
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+        
+        .container{
+            max-width: 900px;
+            margin: 48px auto;
+            padding: 0 16px;
+        }
+        
+        .result-card{
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .result-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: var(--success-gradient);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        h2{
+            margin: 0 0 16px;
+            font-size: clamp(1.8rem, 2vw, 2.5rem);
+            letter-spacing: .2px;
+            color: var(--accent);
+        }
+        
+        .success-message {
+            background: var(--success-gradient);
+            color: white;
+            padding: 20px;
+            border-radius: var(--radius);
+            text-align: center;
+            margin-bottom: 32px;
+            font-weight: 600;
+            box-shadow: var(--shadow);
+        }
+        
+        .data-grid {
+            display: grid;
+            gap: 24px;
+            margin: 32px 0;
+        }
+        
+        .data-section {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+        
+        .data-section:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 0 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-content {
+            font-size: 1rem;
+            color: var(--text);
+        }
+        
+        .data-value {
+            background: var(--card);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-weight: 500;
+            margin-top: 8px;
+        }
+        
+        .password-field {
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+            color: var(--muted);
+        }
+        
+        .languages-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .language-tag {
+            background: var(--accent);
+            color: var(--accent-contrast);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .email-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .email-link:hover {
+            text-decoration: underline;
+        }
+        
+        .website-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+            word-break: break-all;
+        }
+        
+        .website-link:hover {
+            text-decoration: underline;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: var(--accent-contrast);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--accent);
+            color: var(--accent-contrast);
+            transform: translateY(-2px);
+        }
+        
+        .celebration {
+            text-align: center;
+            font-size: 3rem;
+            margin: 20px 0;
+            animation: bounce 1s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                margin: 24px auto;
+                padding: 0 12px;
+            }
+            
+            .result-card {
+                padding: 24px 20px;
+            }
+            
+            .actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="result-card">
+            <div class="header">
+                <div class="celebration">🎉</div>
+                <h2>{{ titulo }}</h2>
+                <div class="success-message">
+                    ✅ Formulario procesado exitosamente
+                </div>
+            </div>
+            
+            <div class="data-grid">
+                <div class="data-section">
+                    <h3 class="section-title">👤 Información Personal</h3>
+                    <div class="section-content">
+                        <strong>Nombre:</strong>
+                        <div class="data-value">{{ nombre }}</div>
+                    </div>
+                </div>
+                
+                <div class="data-section">
+                    <h3 class="section-title">🔒 Seguridad</h3>
+                    <div class="section-content">
+                        <strong>Contraseña:</strong>
+                        <div class="data-value password-field">{{ clave }}</div>
+                    </div>
+                </div>
+                
+                <div class="data-section">
+                    <h3 class="section-title">🎓 Educación</h3>
+                    <div class="section-content">
+                        <strong>Nivel educativo:</strong>
+                        <div class="data-value">{{ educacion|title }}</div>
+                    </div>
+                </div>
+                
+                <div class="data-section">
+                    <h3 class="section-title">🌍 Nacionalidad</h3>
+                    <div class="section-content">
+                        <strong>Nacionalidad:</strong>
+                        <div class="data-value">{{ nacionalidad|title }}</div>
+                    </div>
+                </div>
+                
+                <div class="data-section">
+                    <h3 class="section-title">🗣️ Idiomas</h3>
+                    <div class="section-content">
+                        <strong>Idiomas que domina:</strong>
+                        <div class="languages-list">
+                            {% for item in idiomas %}
+                                <span class="language-tag">{{ item|title }}</span>
+                            {% empty %}
+                                <span class="data-value">No se seleccionaron idiomas</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="data-section">
+                    <h3 class="section-title">📧 Contacto</h3>
+                    <div class="section-content">
+                        <strong>Email:</strong>
+                        <div class="data-value">
+                            {% if correo %}
+                                <a href="mailto:{{ correo }}" class="email-link">{{ correo }}</a>
+                            {% else %}
+                                No especificado
+                            {% endif %}
+                        </div>
+                        
+                        <strong style="margin-top: 16px; display: block;">Sitio Web:</strong>
+                        <div class="data-value">
+                            {% if website %}
+                                <a href="{{ website }}" target="_blank" class="website-link">{{ website }}</a>
+                            {% else %}
+                                No especificado
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="actions">
+                <a href="{% url 'encuesta:formulario' %}" class="btn btn-primary">
+                    📝 Llenar otro formulario
+                </a>
+                <a href="{% url 'encuesta:index' %}" class="btn btn-secondary">
+                    🏠 Volver al inicio
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

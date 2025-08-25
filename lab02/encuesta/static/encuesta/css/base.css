@@ -1,0 +1,392 @@
+/* ===================================================
+   DJANGO LAB02 - SISTEMA DE DISEÑO UNIFICADO
+   ===================================================
+   Archivo CSS base para mantener consistencia visual
+   en todo el proyecto Django Lab02
+   =================================================== */
+
+/* Reset & Base Tokens */
+*, *::before, *::after { 
+    box-sizing: border-box; 
+}
+
+:root {
+    /* Colores del sistema */
+    --bg: #f7f8fa;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #4f46e5;        /* Indigo principal */
+    --accent-contrast: #ffffff;
+    --shadow: 0 10px 30px rgba(0,0,0,.06);
+    --focus: 0 0 0 4px rgba(79,70,229,.15);
+    --radius: 14px;
+    --space: 16px;
+    
+    /* Gradientes temáticos */
+    --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --gradient-success: linear-gradient(135deg, #10b981, #059669);
+    --gradient-info: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    --gradient-warning: linear-gradient(135deg, #f59e0b, #d97706);
+    
+    /* Específicos para calculadora */
+    --calc-bg: #6366f1;
+    --calc-screen: #1e1b4b;
+    --calc-button: #e0e7ff;
+    --calc-button-hover: #c7d2fe;
+    --calc-button-op: #4f46e5;
+    --calc-text: #1e1b4b;
+    
+    /* Específicos para cilindro */
+    --cyl-light: #e0e7ff;
+    --cyl-mid: #c7d2fe;
+    --cyl-dark: #a5b4fc;
+    --cyl-w: 180px;
+    --cyl-h: 240px;
+    --cyl-cap: 34px;
+}
+
+/* Modo oscuro */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0b0f17;
+        --card: #0f172a;
+        --text: #e5e7eb;
+        --muted: #94a3b8;
+        --border: #1f2937;
+        --accent: #22d3ee;       /* Cyan */
+        --accent-contrast: #001014;
+        --shadow: 0 14px 40px rgba(0,0,0,.35);
+        --focus: 0 0 0 4px rgba(34,211,238,.18);
+        
+        /* Gradientes modo oscuro */
+        --gradient-primary: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        --gradient-success: linear-gradient(135deg, #0891b2, #0e7490);
+        --gradient-info: linear-gradient(135deg, #1e40af, #1e3a8a);
+        --gradient-warning: linear-gradient(135deg, #d97706, #b45309);
+        
+        /* Calculadora modo oscuro */
+        --calc-bg: #0e7490;
+        --calc-screen: #164e63;
+        --calc-button: #155e75;
+        --calc-button-hover: #0891b2;
+        --calc-button-op: #22d3ee;
+        --calc-text: #f0f9ff;
+        
+        /* Cilindro modo oscuro */
+        --cyl-light: #164e63;
+        --cyl-mid: #155e75;
+        --cyl-dark: #0e7490;
+    }
+}
+
+/* Tipografía base */
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+}
+
+/* Contenedores base */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+.container-sm {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+/* Cards base */
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+}
+
+/* Botones base */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.06s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 6px 16px rgba(0,0,0,.08);
+}
+
+.btn:hover {
+    filter: brightness(1.06);
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Formularios base */
+.field {
+    margin-bottom: 16px;
+}
+
+.field label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 8px;
+}
+
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: var(--focus);
+}
+
+.field input::placeholder {
+    color: var(--muted);
+}
+
+.hint {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+/* Enlaces base */
+.link {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.link:hover {
+    color: var(--text);
+}
+
+/* Títulos base */
+h1, h2, h3, h4, h5, h6 {
+    margin: 0 0 16px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+
+h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+}
+
+h2 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+h3 {
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+}
+
+/* Utilidades de spacing */
+.mt-1 { margin-top: 8px; }
+.mt-2 { margin-top: 16px; }
+.mt-3 { margin-top: 24px; }
+.mt-4 { margin-top: 32px; }
+
+.mb-1 { margin-bottom: 8px; }
+.mb-2 { margin-bottom: 16px; }
+.mb-3 { margin-bottom: 24px; }
+.mb-4 { margin-bottom: 32px; }
+
+.p-1 { padding: 8px; }
+.p-2 { padding: 16px; }
+.p-3 { padding: 24px; }
+.p-4 { padding: 32px; }
+
+/* Utilidades de texto */
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+
+.text-muted { color: var(--muted); }
+.text-accent { color: var(--accent); }
+
+/* Grid responsive */
+.grid {
+    display: grid;
+    gap: 24px;
+}
+
+.grid-2 {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.grid-3 {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+
+/* Responsive breakpoints */
+@media (max-width: 768px) {
+    .container,
+    .container-sm {
+        padding: 0 12px;
+    }
+    
+    .card {
+        padding: 20px 16px;
+    }
+    
+    .btn {
+        width: 100%;
+        max-width: 300px;
+    }
+}
+
+/* Animaciones base */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes bounce {
+    0%, 60%, 100% {
+        transform: translateY(0);
+    }
+    30% {
+        transform: translateY(-15px);
+    }
+}
+
+@keyframes glow {
+    from {
+        filter: brightness(1);
+    }
+    to {
+        filter: brightness(1.1);
+    }
+}
+
+/* Componentes especializados */
+.calculator-visual {
+    width: var(--cyl-w);
+    height: 300px;
+    background: linear-gradient(145deg, var(--calc-bg), #5b21b6);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 
+        0 20px 40px rgba(0,0,0,0.15),
+        inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+.cylinder-visual {
+    position: relative;
+    width: var(--cyl-w);
+    height: var(--cyl-h);
+    border-radius: calc(var(--cyl-w)/2) / 18px;
+    background: linear-gradient(90deg, var(--cyl-light) 0%, var(--cyl-mid) 30%, var(--cyl-dark) 50%, var(--cyl-mid) 70%, var(--cyl-light) 100%);
+    box-shadow:
+        inset 0 0 26px rgba(0,0,0,.12),
+        0 28px 48px rgba(0,0,0,.18);
+}
+
+/* Estados de carga */
+.loading {
+    opacity: 0.7;
+    pointer-events: none;
+    position: relative;
+}
+
+.loading::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Notificaciones */
+.notification {
+    padding: 16px 20px;
+    border-radius: var(--radius);
+    margin: 16px 0;
+    font-weight: 500;
+}
+
+.notification-success {
+    background: var(--gradient-success);
+    color: white;
+}
+
+.notification-info {
+    background: var(--gradient-info);
+    color: white;
+}
+
+.notification-warning {
+    background: var(--gradient-warning);
+    color: white;
+}
+
+/* ===================================================
+   FIN DEL SISTEMA DE DISEÑO UNIFICADO
+   =================================================== */
